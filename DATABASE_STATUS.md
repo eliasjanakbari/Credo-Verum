@@ -29,7 +29,7 @@ const config = {
   server: 'credoverum-server.database.windows.net',
   database: 'credoverum-db',
   user: 'credoverum-admin',
-  password: 'JV}O4!a9sP!S0[1FVRJ',
+  password: process.env.DB_PASSWORD,
   options: {
     encrypt: true,
     trustServerCertificate: false,

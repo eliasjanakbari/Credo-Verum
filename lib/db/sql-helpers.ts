@@ -22,7 +22,8 @@ const TRANSIENT_ERROR_NUMBERS = new Set([40613, 40197, 40501, 49918, 49919, 4992
  */
 function parseConnectionString(dbUrl: string): sql.config {
   const params: Record<string, string> = {};
-  let rest = dbUrl.trim();
+  // Strip surrounding quotes (often pasted into Vercel by mistake) and a JDBC prefix
+  let rest = dbUrl.trim().replace(/^["']|["']$/g, '').replace(/^jdbc:/i, '');
   let server = '';
   let port: number | undefined;
   let user: string | undefined;
@@ -75,8 +76,13 @@ function parseConnectionString(dbUrl: string): sql.config {
   );
   const connectionTimeout = Math.max(CONNECT_TIMEOUT_MS, Number.isFinite(csTimeout) ? csTimeout * 1000 : 0);
 
-  if (!server || !database || !user || !password) {
-    throw new Error('DATABASE_URL is missing server, database, user or password');
+  const missing = Object.entries({ server, database, user, password })
+    .filter(([, v]) => !v)
+    .map(([k]) => k);
+  if (missing.length) {
+    throw new Error(
+      `Could not read ${missing.join(', ')} from DATABASE_URL (recognised keys: ${Object.keys(params).join(', ') || 'none'})`
+    );
   }
 
   return {

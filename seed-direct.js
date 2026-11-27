@@ -14,10 +14,10 @@ try {
 }
 
 const config = {
-    server: 'credoverum-server.database.windows.net',
-    database: 'credoverum-db',
-    user: 'credoverum-admin',
-    password: 'JV}O4!a9sP!S0[1FVRJ',
+    server: process.env.DB_SERVER || 'credoverum-server.database.windows.net',
+    database: process.env.DB_NAME || 'credoverum-free',
+    user: process.env.DB_USER || 'credoverum-admin',
+    password: process.env.DB_PASSWORD, // set DB_PASSWORD in your local .env or shell
     options: {
         encrypt: true,
         trustServerCertificate: false,
